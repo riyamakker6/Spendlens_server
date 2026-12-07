@@ -36,14 +36,12 @@ if (isProduction) {
 // Middleware
 app.use(express.json());
 
-// app.use(cors({
-//   origin: process.env.CLIENT_ORIGIN || 'https://spendlens-server.onrender.com',
-//   credentials: true,
-// }));
+// CORS configuration
 const allowedOrigins = [
-  "http://127.0.0.1:5500",
-  "http://localhost:5500",
-  "https://spendlenns.netlify.app"
+  'http://127.0.0.1:5500',
+  'http://localhost:5500',
+  'https://spendlenns.netlify.app',
+  'https://candid-axolotl-3365af.netlify.app'
 ];
 
 app.use(cors({
@@ -51,7 +49,7 @@ app.use(cors({
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error("Not allowed by CORS"));
+      callback(new Error('Not allowed by CORS'));
     }
   },
   credentials: true
@@ -76,7 +74,7 @@ app.use('/api/subscriptions', subscriptionRoutes);
 app.use('/api/reminders', reminderRoutes);
 app.use('/api/budget', budgetRoutes);
 
-// Health check: verifies server and database status.
+// Health check
 app.get('/api/health', (req, res) => {
   const databaseConnected = mongoose.connection.readyState === 1;
 
