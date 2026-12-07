@@ -8,7 +8,6 @@ router.put('/', auth, async (req, res) => {
         message: 'Invalid budget amount'
       });
     }
-
     const user = await User.findByIdAndUpdate(
       req.userId,
       { budget },
