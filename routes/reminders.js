@@ -3,8 +3,18 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const Subscription = require('../models/Subscription');
 
-// GET /api/reminders/renewals
-// Returns active subscriptions renewing within the next 30 days
+function parseRenewalDate(value) {
+  const str = String(value || '').trim();
+  if (!str) return null;
+  const isoDateMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const date = isoDateMatch
+    ? new Date(Number(isoDateMatch[1]), Number(isoDateMatch[2]) - 1, Number(isoDateMatch[3]))
+    : new Date(str);
+  if (Number.isNaN(date.getTime())) return null;
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
 router.get('/renewals', auth, async (req, res) => {
   try {
     const today = new Date();
@@ -18,17 +28,10 @@ router.get('/renewals', auth, async (req, res) => {
 
     const upcoming = subscriptions
       .map((subscription) => {
-        const [year, month, day] = String(subscription.renewalDate).split('-');
+        const renewalDate = parseRenewalDate(subscription.renewalDate);
+        if (!renewalDate) return null;
 
-        const renewalDate = new Date(
-          Number(year),
-          Number(month) - 1,
-          Number(day)
-        );
-
-        renewalDate.setHours(0, 0, 0, 0);
-
-        const diff = Math.ceil(
+        const diff = Math.round(
           (renewalDate - today) / (1000 * 60 * 60 * 24)
         );
 
@@ -39,6 +42,7 @@ router.get('/renewals', auth, async (req, res) => {
       })
       .filter(
         (subscription) =>
+          subscription &&
           subscription.daysUntil >= 0 &&
           subscription.daysUntil <= 30
       )
